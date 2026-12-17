@@ -1,0 +1,42 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SurfaceProfinite",
+  "definition_names": [],
+  "theorem_names": [
+    "SurfaceProfinite.theoremA_sphere",
+    "SurfaceProfinite.theoremA_projectivePlane",
+    "SurfaceProfinite.theoremA_torus",
+    "SurfaceProfinite.theoremA_klein",
+    "SurfaceProfinite.sec8_samePQuotients_of_sameFiniteQuotients",
+    "SurfaceProfinite.sec8_samePQuotients_of_sameFiniteSolvableQuotients",
+    "SurfaceProfinite.theoremA_negEuler",
+    "SurfaceProfinite.theoremA",
+    "SurfaceProfinite.sec2_pChain_characteristic",
+    "SurfaceProfinite.sec2_pChain_index",
+    "SurfaceProfinite.sec2_pChain_iInf",
+    "SurfaceProfinite.sec2_pChain_sameFinitePQuotients",
+    "SurfaceProfinite.sec2_locallyIndicable",
+    "SurfaceProfinite.sec2_surfaceCover_torsionFree",
+    "SurfaceProfinite.sec2_locallyIndicable_of_surface",
+    "SurfaceProfinite.sec6_finrank_Me",
+    "SurfaceProfinite.sec62_orderOf_u",
+    "SurfaceProfinite.sec62_span_finrank",
+    "SurfaceProfinite.sec62_unbounded",
+    "SurfaceProfinite.sec61_relator_range",
+    "SurfaceProfinite.sec61_codim_one",
+    "SurfaceProfinite.sec61_kernel_finrank",
+    "SurfaceProfinite.sec61_crossedHoms_equiv_ker",
+    "SurfaceProfinite.sec61_crossedHoms_finrank",
+    "SurfaceProfinite.sec7_finitelyPresented_of_finiteIndex",
+    "SurfaceProfinite.sec7_finitelyPresented_of_HNN",
+    "SurfaceProfinite.sec7_hasCdTwo_of_finiteIndex",
+    "SurfaceProfinite.sec3_eq4",
+    "SurfaceProfinite.sec7_eq10"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

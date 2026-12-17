@@ -1,0 +1,207 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+public import Mathlib.GroupTheory.PresentedGroup
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.GroupTheory.ResiduallyFinite
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Basic.Real.Basic
+
+/-!
+# Definitions for "Profinite and prosolvable rigidity of closed surface groups"
+
+* The closed surface groups by their standard presentations: orientable of genus `g`
+  (`⟨a₁, b₁, …, a_g, b_g ∣ [a₁, b₁] ⋯ [a_g, b_g]⟩`) and nonorientable of genus `k ≥ 1`
+  (`⟨c₁, …, c_k ∣ c₁² ⋯ c_k²⟩`).
+* Having the same finite (finite solvable, finite `p`-group) quotients, and residual
+  finite solvability and residual `p`-finiteness. Residual finiteness is Mathlib's
+  `Group.ResiduallyFinite`.
+* Integral cohomological dimension two, through Mathlib's group cohomology.
+* The module `M_e = 𝔽_p[u]/((u - 1)^{p^e})` of §6 and the generator `u`.
+-/
+
+@[expose] public section
+
+namespace SurfaceProfinite
+
+/-! ## Closed surface groups -/
+
+/-- The orientable surface relator `[a₁, b₁] ⋯ [a_g, b_g]` on the generators `Fin g ⊕ Fin g`
+(`a_i = Sum.inl i`, `b_i = Sum.inr i`), with `[x, y] = x * y * x⁻¹ * y⁻¹` as in §6. -/
+def orientableRelator (g : ℕ) : FreeGroup (Fin g ⊕ Fin g) :=
+  ((List.finRange g).map fun i =>
+    let a : FreeGroup (Fin g ⊕ Fin g) := FreeGroup.of (Sum.inl i)
+    let b : FreeGroup (Fin g ⊕ Fin g) := FreeGroup.of (Sum.inr i)
+    a * b * a⁻¹ * b⁻¹).prod
+
+/-- The fundamental group of the closed orientable surface of genus `g`. -/
+abbrev OrientableSurfaceGroup (g : ℕ) : Type :=
+  PresentedGroup ({orientableRelator g} : Set (FreeGroup (Fin g ⊕ Fin g)))
+
+/-- The nonorientable surface relator `c₁² ⋯ c_k²` on the generators `Fin k`. -/
+def nonorientableRelator (k : ℕ) : FreeGroup (Fin k) :=
+  ((List.finRange k).map fun i => FreeGroup.of i ^ 2).prod
+
+/-- The fundamental group of the closed nonorientable surface of genus `k` (for `k ≥ 1`). -/
+abbrev NonorientableSurfaceGroup (k : ℕ) : Type :=
+  PresentedGroup ({nonorientableRelator k} : Set (FreeGroup (Fin k)))
+
+/-- `S` is the fundamental group of a closed connected surface: by the classification of closed
+surfaces, orientable of some genus `g ≥ 0` or nonorientable of some genus `k ≥ 1`. -/
+def IsClosedSurfaceGroup (S : Type) [Group S] : Prop :=
+  (∃ g : ℕ, Nonempty (S ≃* OrientableSurfaceGroup g)) ∨
+    (∃ k : ℕ, 1 ≤ k ∧ Nonempty (S ≃* NonorientableSurfaceGroup k))
+
+/-- `S` is the fundamental group of a closed surface of negative Euler characteristic
+(orientable genus `g ≥ 2`, nonorientable genus `k ≥ 3`). -/
+def IsNegEulerSurfaceGroup (S : Type) [Group S] : Prop :=
+  (∃ g : ℕ, 2 ≤ g ∧ Nonempty (S ≃* OrientableSurfaceGroup g)) ∨
+    (∃ k : ℕ, 3 ≤ k ∧ Nonempty (S ≃* NonorientableSurfaceGroup k))
+
+/-! ## Finite quotients and residual properties -/
+
+/-- `Q` is a quotient of `G`: there is a surjective homomorphism `G → Q`. -/
+def IsQuotient (G Q : Type) [Group G] [Group Q] : Prop :=
+  ∃ f : G →* Q, Function.Surjective f
+
+/-- `G` and `H` have the same finite quotients. -/
+def SameFiniteQuotients (G H : Type) [Group G] [Group H] : Prop :=
+  ∀ (Q : Type) [Group Q] [Finite Q], IsQuotient G Q ↔ IsQuotient H Q
+
+/-- `G` and `H` have the same finite solvable quotients. -/
+def SameFiniteSolvableQuotients (G H : Type) [Group G] [Group H] : Prop :=
+  ∀ (Q : Type) [Group Q] [Finite Q] [Group.IsSolvable Q], IsQuotient G Q ↔ IsQuotient H Q
+
+/-- `G` and `H` have the same finite `p`-group quotients. For finitely generated groups this is
+equivalent to isomorphic pro-`p` completions ([JZ, §1]). -/
+def SameFinitePQuotients (p : ℕ) (G H : Type) [Group G] [Group H] : Prop :=
+  ∀ (Q : Type) [Group Q] [Finite Q], IsPGroup p Q → (IsQuotient G Q ↔ IsQuotient H Q)
+
+/-- Residual finite solvability: homomorphisms to finite solvable groups separate elements. -/
+def ResiduallyFiniteSolvable (G : Type) [Group G] : Prop :=
+  ∀ x : G, x ≠ 1 →
+    ∃ (Q : Type) (_ : Group Q) (_ : Finite Q) (_ : Group.IsSolvable Q) (f : G →* Q), f x ≠ 1
+
+/-- Residually `p`: homomorphisms to finite `p`-groups separate elements. -/
+def ResiduallyP (p : ℕ) (G : Type) [Group G] : Prop :=
+  ∀ x : G, x ≠ 1 →
+    ∃ (Q : Type) (_ : Group Q) (_ : Finite Q), IsPGroup p Q ∧ ∃ f : G →* Q, f x ≠ 1
+
+/-- Integral cohomological dimension two: `Hⁿ(G, A) = 0` for every `ℤG`-module `A` and `n > 2`,
+and `H²(G, A) ≠ 0` for some `A`. -/
+def HasCdTwo (G : Type) [Group G] : Prop :=
+  (∀ (A : Rep ℤ G) (n : ℕ), 2 < n → Subsingleton (groupCohomology A n)) ∧
+    ∃ A : Rep ℤ G, Nontrivial (groupCohomology A 2)
+
+/-! ## The chain of §2 -/
+
+/-- The chain of §2, as subgroups of `G`: `G₀ = G` and `G_{i+1} = G_i^p [G_i, G_i]`, the subgroup
+generated by the `p`-th powers and the commutators of elements of `G_i`. -/
+def pChain (p : ℕ) (G : Type) [Group G] : ℕ → Subgroup G
+  | 0 => ⊤
+  | i + 1 => Subgroup.closure
+      ({x | ∃ y ∈ pChain p G i, y ^ p = x} ∪
+        {x | ∃ y ∈ pChain p G i, ∃ z ∈ pChain p G i, y * z * y⁻¹ * z⁻¹ = x})
+
+/-- Local indicability: every nontrivial finitely generated subgroup maps onto `ℤ`. -/
+def IsLocallyIndicable (G : Type) [Group G] : Prop :=
+  ∀ H : Subgroup G, H ≠ ⊥ → H.FG → ∃ f : H →* Multiplicative ℤ, Function.Surjective f
+
+/-! ## The module `M_e` of §6 -/
+
+/-- `M_e = 𝔽_p[u]/((u - 1)^{p^e})` (§6). -/
+abbrev Me (p e : ℕ) : Type :=
+  AdjoinRoot ((Polynomial.X - 1 : Polynomial (ZMod p)) ^ (p ^ e))
+
+/-- The generator `u` of `M_e`. -/
+noncomputable abbrev uMe (p e : ℕ) : Me p e :=
+  AdjoinRoot.root _
+
+/-- The value on the surface relator `[x₁, y₁] ⋯ [x_h, y_h]` of a crossed homomorphism with
+values in `M_e` (§6, proof of Lemma 6.1), as a linear function of the assigned generator values
+`(δ(x_i))_i, (δ(y_i))_i`: `∑ᵢ (1 - yᵢ)·δ(xᵢ) + (xᵢ - 1)·δ(yᵢ)`, where `xᵢ` acts by `u^{m i}` and
+`yᵢ` by `u^{n i}`. -/
+noncomputable def relatorMap (p e h : ℕ) (m n : Fin h → ℕ) :
+    ((Fin h → Me p e) × (Fin h → Me p e)) →ₗ[ZMod p] Me p e :=
+  ∑ i : Fin h,
+    ((LinearMap.mulLeft (ZMod p) (1 - uMe p e ^ n i)) ∘ₗ (LinearMap.proj i) ∘ₗ
+        (LinearMap.fst (ZMod p) (Fin h → Me p e) (Fin h → Me p e)) +
+      (LinearMap.mulLeft (ZMod p) (uMe p e ^ m i - 1)) ∘ₗ (LinearMap.proj i) ∘ₗ
+        (LinearMap.snd (ZMod p) (Fin h → Me p e) (Fin h → Me p e)))
+
+/-- Crossed homomorphisms `δ : G → M_e` for an action of `G` on `M_e` by multiplication through
+`ρ : G →* (M_e)ˣ`: `δ (g * h) = δ g + ρ g · δ h`. -/
+def crossedHoms (p e : ℕ) {G : Type} [Group G] (ρ : G →* (Me p e)ˣ) :
+    Submodule (ZMod p) (G → Me p e) where
+  carrier := {δ | ∀ g h : G, δ (g * h) = δ g + (ρ g : Me p e) * δ h}
+  add_mem' := by
+    intro a b ha hb
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
+    intro g h
+    simp only [Pi.add_apply, ha g h, hb g h]
+    ring
+  zero_mem' := by
+    simp only [Set.mem_ofPred_eq]
+    intro g h
+    simp
+  smul_mem' := by
+    intro c δ hδ
+    simp only [Set.mem_ofPred_eq] at hδ ⊢
+    intro g h
+    simp only [Pi.smul_apply, hδ g h, smul_add, mul_smul_comm]
+
+/-! ## Cited results and in-paper inputs, as propositions
+
+These are used ONLY as explicit hypotheses of the statements that need them; nothing here is
+assumed globally. The second L²-Betti number `b₂⁽²⁾(G)` (a value in `[0, ∞]`) is not defined in
+Mathlib (v4.35.0). Statements that need it take a real-valued parameter `b₂L2` used only as a
+zero test, `b₂L2 G = 0` meaning `b₂⁽²⁾(G) = 0` (for example `b₂L2 G = 0` if `b₂⁽²⁾(G)` vanishes and
+`1` otherwise); they are universally quantified over `b₂L2`. -/
+
+/-- Cited: [JZ, Theorem 1.1] (Research in the Mathematical Sciences 10 (2023), article 44, p. 3),
+for surface groups in the source's sense (closed surfaces of negative Euler characteristic, p. 2):
+a finitely generated group in the finite genus or the finite-solvable genus of such a surface
+group is residually-`p` for every prime `p`. -/
+def JZTheorem11 : Prop :=
+  ∀ (S : Type) [Group S], IsNegEulerSurfaceGroup S →
+    ∀ (G : Type) [Group G], Group.FG G →
+      ((Group.ResiduallyFinite G ∧ SameFiniteQuotients G S) ∨
+        (ResiduallyFiniteSolvable G ∧ SameFiniteSolvableQuotients G S)) →
+      ∀ p : ℕ, p.Prime → ResiduallyP p G
+
+/-- Cited: [JM, Theorem C] (Selecta Mathematica 31 (2025), article 86, p. 2), restricted to
+closed surfaces of negative Euler characteristic (the source states it for every closed surface):
+a finitely generated `G` with `cd(G) = 2` and `b₂⁽²⁾(G) = 0` that is residually finite with the
+same finite quotients as `S`, or residually finite solvable with the same finite solvable
+quotients as `S`, is isomorphic to `S`. -/
+def JMTheoremC (b₂L2 : ∀ (G : Type) [Group G], ℝ) : Prop :=
+  ∀ (S : Type) [Group S], IsNegEulerSurfaceGroup S →
+    ∀ (G : Type) [Group G], Group.FG G → HasCdTwo G → b₂L2 G = 0 →
+      ((Group.ResiduallyFinite G ∧ SameFiniteQuotients G S) ∨
+        (ResiduallyFiniteSolvable G ∧ SameFiniteSolvableQuotients G S)) →
+      Nonempty (G ≃* S)
+
+/-- In-paper input, NOT formalized here: Theorem B, equation (1), of this paper, with the
+pro-`p` completion hypothesis written as "same finite `p`-group quotients" (equivalent for
+finitely generated groups, [JZ, §1]). Only the two conclusions used by Theorem A are stated. -/
+def PaperTheoremB (b₂L2 : ∀ (G : Type) [Group G], ℝ) : Prop :=
+  ∀ p : ℕ, p.Prime → ∀ g : ℕ, 2 ≤ g →
+    ∀ (G : Type) [Group G], Group.FG G → ResiduallyP p G →
+      SameFinitePQuotients p G (OrientableSurfaceGroup g) → HasCdTwo G ∧ b₂L2 G = 0
+
+/-- In-paper input, NOT formalized here: §8, third paragraph, with the finite-index arguments of
+§7 (pass to the orientable double cover `G⁺`, apply the structural proof of Theorem B there, and
+carry `cd = 2` and `b₂⁽²⁾ = 0` back to `G`). -/
+def PaperNonorientableStep (b₂L2 : ∀ (G : Type) [Group G], ℝ) : Prop :=
+  ∀ k : ℕ, 3 ≤ k → ∀ (G : Type) [Group G], Group.FG G →
+    ((Group.ResiduallyFinite G ∧ SameFiniteQuotients G (NonorientableSurfaceGroup k)) ∨
+      (ResiduallyFiniteSolvable G ∧
+        SameFiniteSolvableQuotients G (NonorientableSurfaceGroup k))) →
+    (∀ p : ℕ, p.Prime → ResiduallyP p G) → HasCdTwo G ∧ b₂L2 G = 0
+
+end SurfaceProfinite
