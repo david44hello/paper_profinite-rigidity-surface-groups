@@ -1,33 +1,26 @@
 # Finite Quotients Determine Every Closed Surface Group
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v2` (December 18, 2026)  
-**Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25388305](https://doi.org/10.5281/zenodo.25388305) · [Zenodo (`v1`): 10.5281/zenodo.25323544](https://doi.org/10.5281/zenodo.25323544) · [latest version: 10.5281/zenodo.25323543](https://doi.org/10.5281/zenodo.25323543)  
-**Lean 4 formalization (`v2`):** https://github.com/david44hello/paper_profinite-rigidity-surface-groups/tree/v2/lean
-
-This repository contains the frozen manuscript (`v2`, with `v1` preserved alongside), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Finite Quotients Determine Every Closed Surface Group*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v3  
+**Permanent record:** https://mathpreprints.org/AOMUP.XZNPA  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25453246  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25323543  
+**Hexagon:** https://hexagonmath.org/2612.04105  
 
 ## Summary
 
-We prove that a finitely generated residually finite group with the same finite quotients as the fundamental group of a closed surface is isomorphic to that surface group. We also prove the analogous statement using only finite solvable quotients, assuming residual finite solvability. This resolves both parts of Jaikin-Zapirain's conjecture on the finite and solvable genera of surface groups.
-
-The main structural result uses a single prime. Every finitely generated residually p group with the pro-p completion of a closed orientable surface group of genus at least two is finitely presented, has integral cohomological dimension two and has vanishing second L²-Betti number. Cyclic covers detect an extra independent relation, and a bound of one on the obstruction to lifting crossed homomorphisms rules out a nonfree factor in the kernel of a virtual character. This removes the dimension and Betti number assumptions from the rigidity theorem of Jaikin-Zapirain and Morales. To the extent permitted by Mathlib, the main results are verified in Lean.
+We prove that a finitely generated residually finite group with the same finite quotients as the fundamental group of a closed surface is isomorphic to that surface group. We also prove the analogous statement using only finite solvable quotients, assuming residual finite solvability. This resolves both parts of Jaikin-Zapirain's conjecture on the finite and solvable genera of surface groups. The main structural result uses a single prime. Every finitely generated residually p group with the pro-p completion of a closed orientable surface group of genus at least two is finitely presented, has integral cohomological dimension two and has vanishing second L²-Betti number. Cyclic covers detect an extra independent relation, and a bound of one on the obstruction to lifting crossed homomorphisms rules out a nonfree factor in the kernel of a virtual character. This removes the dimension and Betti number assumptions from the rigidity theorem of Jaikin-Zapirain and Morales.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/profinite_rigidity_surface_groups_v2.pdf` | Frozen `v2` manuscript PDF (10 pages) |
-| `paper/profinite_rigidity_surface_groups_v2.tex` | Public LaTeX source for `v2` |
-| `paper/profinite_rigidity_surface_groups_v1.pdf` | Frozen `v1` manuscript PDF (9 pages, preserved) |
-| `paper/profinite_rigidity_surface_groups.tex` | Public LaTeX source for `v1` (preserved) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`SurfaceProfinite`, `24` unconditional `PROVED` + `5` conditional `PROVED GIVEN` = `29` mapped declarations across `14` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/profinite_rigidity_surface_groups_v3.pdf` — Frozen `v3` manuscript PDF (10 pages).
+- `paper/profinite_rigidity_surface_groups_v3.tex` — Public LaTeX source for `v3`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v2`](https://github.com/david44hello/paper_profinite-rigidity-surface-groups/tree/v2/lean), Apache License 2.0).
+- Earlier releases: tags [`v1`](https://github.com/david44hello/paper_profinite-rigidity-surface-groups/tree/v1), [`v2`](https://github.com/david44hello/paper_profinite-rigidity-surface-groups/tree/v2).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`24` unconditional `PROVED` + `5` conditional `PROVED GIVEN` = `29` mapped declarations, `0` custom axioms; Theorem B itself and the nonorientable step of Section 8 kept in paper):** We verify Theorem A in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) for the sphere, projective plane, torus, and Klein bottle under its stated hypotheses, checked with `lake comparator` using `nanoda 0.4.32`. For surfaces of negative Euler characteristic, the Lean proof takes Jaikin-Zapirain (Theorem 1.1), Jaikin-Zapirain and Morales (Theorem C), the conclusions in (1) of Theorem B, and the nonorientable step of Section 8 as explicit hypotheses; the last two inputs and Theorem B itself remain outside the formalization. We also verify selected algebraic and finite-index steps from Sections 2, 3, 6, and 7. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_profinite-rigidity-surface-groups/tree/v2/lean (checked with `lake comparator` using `nanoda` 0.4.32). 24 of 29 checked statements are proved unconditionally (Theorem A for the sphere, projective plane, torus, and Klein bottle, finite-p-quotient transfer in Section 8, the p-chain properties, torsion-free surface-cover abelianizations, and single-prime local indicability from the orientable surface group in Section 2, the arithmetic orbit-count and Betti-number identities of displays 4 and 10 in Sections 3 and 7 from their displayed premises, the module-dimension, order, span, relator-range, codimension-one, kernel, and crossed-homomorphism steps of Lemmas 6.1 and 6.2 in Section 6, and finite-index ascent of finite presentation in Section 7), and 5 (local indicability from display 2 in Section 2, finite presentation from an HNN model and finite-index ascent of cohomological dimension two in Section 7, and Theorem A for negative Euler characteristic and for all closed surfaces in Section 8) are proved from cited rigidity theorems from Jaikin-Zapirain, 2023, Theorem 1.1 and Jaikin-Zapirain and Morales, 2025, Theorem C together with unformalized conclusions of this paper (Theorem B, display 2 in Section 2, the HNN model of display 8 and finite cohomological dimension in Section 7, and the nonorientable double-cover step of Sections 7 and 8), passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Full Theorem A for negative Euler characteristic, Theorem B, Lemmas 3.1, 4.1, 5.1, 6.1, and 6.2, L²-Betti numbers, Linnell division rings, Novikov inversion, and Bass–Serre theory are not formalized as stated.
 
 ## How to Verify
 
